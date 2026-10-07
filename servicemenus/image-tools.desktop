@@ -1,23 +1,10 @@
+# Part of kf6-servicemenus-imagetools
 #
-#  Part of kf6-servicemenus-imagetools
-#  Copyright (c) 2021-2026 by Marco Nelles <dev at maniatek dot de>
-#
-#  This program is free software: you can redistribute it and/or modify
-#  it under the terms of the GNU General Public License as published by
-#  the Free Software Foundation, either version 3 of the License, or
-#  (at your option) any later version.
-#
-#  This program is distributed in the hope that it will be useful,
-#  but WITHOUT ANY WARRANTY; without even the implied warranty of
-#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#  GNU General Public License for more details.
-#
-#  You should have received a copy of the GNU General Public License
-#  along with this program.  If not, see <http://www.gnu.org/licenses/>.
-#
+# SPDX-FileCopyrightText: 2021-2026 Marco Nelles <dev at maniatek dot de>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 [Desktop Entry]
-Actions=convert_gif;convert_jpeg;convert_jxl;convert_png;convert_tiff;convert_webp;convert_custom;_SEPARATOR_;resize_25;resize_50;resize_75;_SEPARATOR_;resize_720;resize_1080;resize_1440;resize_2160;resize_4320;resize_custom;_SEPARATOR_;rotate_90;rotate_180;rotate_270;rotate_custom;_SEPARATOR_;mirror_vertical;mirror_horizontal;_SEPARATOR_;strip;_SEPARATOR_;gen_icon;gen_icon_rectangle;gen_favicon;_SEPARATOR_;gen_optimized_text_img
+Actions=convert_gif;convert_jpeg;convert_jxl;convert_png;convert_tiff;convert_webp;convert_custom;_SEPARATOR_;resize_25;resize_50;resize_75;_SEPARATOR_;resize_720;resize_1080;resize_1440;resize_2160;resize_4320;resize_custom;_SEPARATOR_;rotate_90;rotate_180;rotate_270;rotate_custom;rotate_auto;_SEPARATOR_;mirror_vertical;mirror_horizontal;_SEPARATOR_;strip;_SEPARATOR_;gen_icon;gen_icon_rectangle;gen_favicon;_SEPARATOR_;gen_optimized_text_img
 MimeType=image/*
 Name=image tools service menu
 ServiceTypes=KonqPopupMenu/Plugin,image/*
@@ -146,7 +133,7 @@ Name=Resize to 2160px (height)
 Name[de]=Auf 2160px skalieren (Höhe)
 
 [Desktop Action resize_4320]
-Exec=imagetools-kdialog resize 1920px %F
+Exec=imagetools-kdialog resize 4320px %F
 Icon=image-resize-symbolic
 Terminal=false
 Type=Application

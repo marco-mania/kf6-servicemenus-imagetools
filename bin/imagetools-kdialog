@@ -1,28 +1,16 @@
 #!/usr/bin/env bash
 #
-#  Part of kf6-servicemenus-imagetools
-#  Copyright (c) 2021-2026 by Marco Nelles <dev at maniatek dot de>
+# Part of kf6-servicemenus-imagetools
 #
-#  This program is free software: you can redistribute it and/or modify
-#  it under the terms of the GNU General Public License as published by
-#  the Free Software Foundation, either version 3 of the License, or
-#  (at your option) any later version.
-#
-#  This program is distributed in the hope that it will be useful,
-#  but WITHOUT ANY WARRANTY; without even the implied warranty of
-#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#  GNU General Public License for more details.
-#
-#  You should have received a copy of the GNU General Public License
-#  along with this program.  If not, see <http://www.gnu.org/licenses/>.
-#
+# SPDX-FileCopyrightText: 2021-2026 Marco Nelles <dev at maniatek dot de>
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 readonly PROGNAME="$(basename "$0")"
 
 function help() {
 
     case $1 in
-        de_DE)
+    de_DE)
 
         echo "Image Tool Collection für KDE-Service-Menüs
 
@@ -84,11 +72,11 @@ Beispiele:
     ${PROGNAME} resize 1080px /path/to/image2.jpg
     ${PROGNAME} resize custom /path/to/image3.jpg
 "
-    ;;
+        ;;
 
     en_US | *)
 
-            echo "Image Tool Collection for KDE Service Menus
+        echo "Image Tool Collection for KDE Service Menus
 
 Usage: ${PROGNAME} <command> --
 
@@ -161,117 +149,123 @@ function load_lang() {
 
     case $1 in
 
-        de_DE )
+    de_DE)
 
-            msg_common_notify_title="Service Menu Image Tools"
+        msg_common_notify_title="Service Menu Image Tools"
 
-            msg_common_dependency_check_failed_title="Abhängigkeitsprüfung fehlgeschlagen"
-            msg_common_dependency_not_found_text="Benötigte Abhängigkeit nicht gefunden:"
-            msg_common_kdialog_not_found_text="kdialog nicht gefunden. Benötige KDE Plasma Desktop."
-            msg_common_notifysend_not_found_text="notify-send nicht gefunden"
+        msg_common_processing_title="Verarbeitung läuft"
+        msg_common_processing_finished_title="Verarbeitung (abgeschlossen)"
 
-            msg_common_command_check_failed_title="Kommandoprüfung fehlgeschlagen"
+        msg_common_dependency_check_failed_title="Abhängigkeitsprüfung fehlgeschlagen"
+        msg_common_dependency_not_found_text="Benötigte Abhängigkeit nicht gefunden:"
+        msg_common_kdialog_not_found_text="kdialog nicht gefunden. Benötige KDE Plasma Desktop."
+        msg_common_notifysend_not_found_text="notify-send nicht gefunden"
 
-            msg_common_abort="Vorgang vom Benutzer abgebrochen."
-            msg_common_overwrite_text="Sollen die Originaldatei(en) überschrieben werden?\n\nAndernfalls wird eine neue Datei mit einem Suffix im Dateinamen erstellt."
-            msg_common_overwrite_yes="JA, ÜBERSCHREIBEN"
-            msg_common_overwrite_no="Nein, neue Dateien erstellen"
-            msg_common_error="Ein Fehler ist aufgetreten."
-            msg_common_file_not_found="Datei \$basename_file nicht gefunden."
-            msg_common_command_not_found_text="Kommando \$command nicht gefunden."
+        msg_common_command_check_failed_title="Kommandoprüfung fehlgeschlagen"
 
-            msg_convert_title="Bildkonvertierung"
-            msg_convert_format_text="Geben Sie das gewünschte Format ein.\nEine vollständige Liste erhalten Sie in der Shell mit: mogrify -list format\noder im ImageMagick-Handbuch."
+        msg_common_abort="Vorgang vom Benutzer abgebrochen."
+        msg_common_overwrite_text="Sollen die Originaldatei(en) überschrieben werden?\n\nAndernfalls wird eine neue Datei mit einem Suffix im Dateinamen erstellt."
+        msg_common_overwrite_yes="JA, ÜBERSCHREIBEN"
+        msg_common_overwrite_no="Nein, neue Dateien erstellen"
+        msg_common_error="Ein Fehler ist aufgetreten."
+        msg_common_file_not_found="Datei \$basename_file nicht gefunden."
+        msg_common_command_not_found_text="Kommando \$command nicht gefunden."
 
-            msg_resize_title="Bildgrößenänderung"
-            msg_resize_scale_text="Geben Sie den Skalierungsfaktor in Prozent oder die Höhe in Pixel ein. Die Breite wird berechnet, um das Seitenverhältnis beizubehalten.\nGültige Werte sind z. B.: 50% oder 1080px:"
+        msg_convert_title="Bildkonvertierung"
+        msg_convert_format_text="Geben Sie das gewünschte Format ein.\nEine vollständige Liste erhalten Sie in der Shell mit: mogrify -list format\noder im ImageMagick-Handbuch."
 
-            msg_rotate_title="Bilddrehung"
-            msg_rotate_angle_text="Geben Sie den gewünschten Drehwinkel in Grad ein:"
+        msg_resize_title="Bildgrößenänderung"
+        msg_resize_scale_text="Geben Sie den Skalierungsfaktor in Prozent oder die Höhe in Pixel ein. Die Breite wird berechnet, um das Seitenverhältnis beizubehalten.\nGültige Werte sind z. B.: 50% oder 1080px:"
 
-            msg_mirror_title="Bildspiegelung"
+        msg_rotate_title="Bilddrehung"
+        msg_rotate_angle_text="Geben Sie den gewünschten Drehwinkel in Grad ein:"
 
-            msg_jpeg_make_progressive_title="JPEG-Dateien progressiv machen"
+        msg_mirror_title="Bildspiegelung"
 
-            msg_jpeg_prepare_to_publish_title="JPEGs für die Veröffentlichung vorbereiten"
-            msg_jpeg_prepare_to_publish_title_scale_text="Geben Sie die Breite in Pixel für die längere Seite ein:"
+        msg_jpeg_make_progressive_title="JPEG-Dateien progressiv machen"
 
-            msg_jpeg_reencode_title="JPEG-Neukodierung"
-            msg_jpeg_reencode_quality_text="Geben Sie die Qualität in Prozent ein:"
+        msg_jpeg_prepare_to_publish_title="JPEGs für die Veröffentlichung vorbereiten"
+        msg_jpeg_prepare_to_publish_title_scale_text="Geben Sie die Breite in Pixel für die längere Seite ein:"
 
-            msg_jpeg_optimize_lossless_title="Dateigröße verlustfrei optimieren"
-            msg_jpeg_optimize_lossless_already_optimized="\$filename ist bereits optimiert."
+        msg_jpeg_reencode_title="JPEG-Neukodierung"
+        msg_jpeg_reencode_quality_text="Geben Sie die Qualität in Prozent ein:"
 
-            msg_png_optimize_title="PNG-Dateien optimieren (verlustfrei)"
-            msg_png_reencode_and_optimize_lossy="PNG-Dateien neukodieren (verlustbehaftet)"
+        msg_jpeg_optimize_lossless_title="Dateigröße verlustfrei optimieren"
+        msg_jpeg_optimize_lossless_already_optimized="\$filename ist bereits optimiert."
 
-            msg_strip_title="Metadaten aus Bildern entfernen"
+        msg_png_optimize_title="PNG-Dateien optimieren (verlustfrei)"
+        msg_png_reencode_and_optimize_lossy="PNG-Dateien neukodieren (verlustbehaftet)"
 
-            msg_gen_icon_title="Icon aus Bild erstellen"
+        msg_strip_title="Metadaten aus Bildern entfernen"
 
-            msg_gen_icon_rectangle_title="Rechteckiges Icon aus Bild erstellen"
+        msg_gen_icon_title="Icon aus Bild erstellen"
 
-            msg_gen_favicon_title="Favicon aus Bild erstellen"
+        msg_gen_icon_rectangle_title="Rechteckiges Icon aus Bild erstellen"
 
-            msg_gen_optimized_text_img_title="Optimiertes Textbild aus Bild erstellen"
+        msg_gen_favicon_title="Favicon aus Bild erstellen"
 
-            ;;
+        msg_gen_optimized_text_img_title="Optimiertes Textbild aus Bild erstellen"
 
-        en_US | *)
+        ;;
 
-            msg_common_notify_title="Service Menu Image Tools"
+    en_US | *)
 
-            msg_common_dependency_check_failed_title="Dependency check failed"
-            msg_common_dependency_not_found_text="Required dependency not found:"
-            msg_common_kdialog_not_found_text="kdialog not found. Require KDE Plasma Desktop."
-            msg_common_notifysend_not_found_text="notify-send not found"
+        msg_common_notify_title="Service Menu Image Tools"
 
-            msg_common_command_check_failed_title="Command check failed"
+        msg_common_processing_title="Processing"
+        msg_common_processing_finished_title="Processing (finished)"
 
-            msg_common_abort="Operation interrupted by user."
-            msg_common_overwrite_text="Do you want to overwrite the original file(s)?\n\nOtherwise a new file with a filename suffix will be created."
-            msg_common_overwrite_yes="YES, OVERWRITE"
-            msg_common_overwrite_no="No, create new files"
-            msg_common_error="An error has occurred."
-            msg_common_file_not_found="File \$basename_file not found."
-            msg_common_command_not_found_text="Command \$command not found."
+        msg_common_dependency_check_failed_title="Dependency check failed"
+        msg_common_dependency_not_found_text="Required dependency not found:"
+        msg_common_kdialog_not_found_text="kdialog not found. Require KDE Plasma Desktop."
+        msg_common_notifysend_not_found_text="notify-send not found"
 
-            msg_convert_title="Conversion of images"
-            msg_convert_format_text="Type the format you want.\nA complete list can be obtained from the shell with: mogrify -list format\nor by consulting the ImageMagick manual."
+        msg_common_command_check_failed_title="Command check failed"
 
-            msg_resize_title="Resizing of images"
-            msg_resize_scale_text="Type the scale factor in percentage or the height in pixels. Width will be calculated to preserve the aspect ratio.\nValid values can be: 50% or 1080px:"
+        msg_common_abort="Operation interrupted by user."
+        msg_common_overwrite_text="Do you want to overwrite the original file(s)?\n\nOtherwise a new file with a filename suffix will be created."
+        msg_common_overwrite_yes="YES, OVERWRITE"
+        msg_common_overwrite_no="No, create new files"
+        msg_common_error="An error has occurred."
+        msg_common_file_not_found="File \$basename_file not found."
+        msg_common_command_not_found_text="Command \$command not found."
 
-            msg_rotate_title="Rotation of images"
-            msg_rotate_angle_text="Enter the desired rotation angle in degree:"
+        msg_convert_title="Conversion of images"
+        msg_convert_format_text="Type the format you want.\nA complete list can be obtained from the shell with: mogrify -list format\nor by consulting the ImageMagick manual."
 
-            msg_mirror_title="Mirroring of images"
+        msg_resize_title="Resizing of images"
+        msg_resize_scale_text="Type the scale factor in percentage or the height in pixels. Width will be calculated to preserve the aspect ratio.\nValid values can be: 50% or 1080px:"
 
-            msg_jpeg_make_progressive_title="Make jpeg files progressive"
+        msg_rotate_title="Rotation of images"
+        msg_rotate_angle_text="Enter the desired rotation angle in degree:"
 
-            msg_jpeg_prepare_to_publish_title="Prepare jpegs for publishing"
-            msg_jpeg_prepare_to_publish_title_scale_text="Type the width in px for the longer side:"
+        msg_mirror_title="Mirroring of images"
 
-            msg_jpeg_reencode_title="Reencoding of jpegs"
-            msg_jpeg_reencode_quality_text="Type the quality in percent:"
+        msg_jpeg_make_progressive_title="Make jpeg files progressive"
 
-            msg_jpeg_optimize_lossless_title="Optimize file size lossless"
-            msg_jpeg_optimize_lossless_already_optimized="\$filename already optimized."
+        msg_jpeg_prepare_to_publish_title="Prepare jpegs for publishing"
+        msg_jpeg_prepare_to_publish_title_scale_text="Type the width in px for the longer side:"
 
-            msg_png_optimize_title="Optimizing of png files (lossless)"
-            msg_png_reencode_and_optimize_lossy="Reencoding and optimizing of png files (lossy)"
+        msg_jpeg_reencode_title="Reencoding of jpegs"
+        msg_jpeg_reencode_quality_text="Type the quality in percent:"
 
-            msg_strip_title="Striping of metadata from images"
+        msg_jpeg_optimize_lossless_title="Optimize file size lossless"
+        msg_jpeg_optimize_lossless_already_optimized="\$filename already optimized."
 
-            msg_gen_icon_title="Generating icon from images"
+        msg_png_optimize_title="Optimizing of png files (lossless)"
+        msg_png_reencode_and_optimize_lossy="Reencoding and optimizing of png files (lossy)"
 
-            msg_gen_icon_rectangle_title="Generating icon from images"
+        msg_strip_title="Striping of metadata from images"
 
-            msg_gen_favicon_title="Generating favicon from images"
+        msg_gen_icon_title="Generating icon from images"
 
-            msg_gen_optimized_text_img_title="Generate optimized text image from image"
+        msg_gen_icon_rectangle_title="Generating icon from images"
 
-            ;;
+        msg_gen_favicon_title="Generating favicon from images"
+
+        msg_gen_optimized_text_img_title="Generate optimized text image from image"
+
+        ;;
 
     esac
 
@@ -281,12 +275,12 @@ load_lang ${LANGUAGE%%:*}
 
 ## Check core dependencies (required for UI)
 
-if ! command -v kdialog &> /dev/null; then
+if ! command -v kdialog &>/dev/null; then
     echo "${msg_common_kdialog_not_found_text}"
     exit 2
 fi
 
-if ! command -v notify-send &> /dev/null; then
+if ! command -v notify-send &>/dev/null; then
     kdialog --title "${msg_common_notify_title}" --error "${msg_common_notifysend_not_found_text}"
     exit 2
 fi
@@ -294,9 +288,9 @@ fi
 ## Dependency check function (lazy loading)
 
 check_dep() {
-    if ! command -v "$1" &> /dev/null; then
+    if ! command -v "$1" &>/dev/null; then
         kdialog --title "${msg_common_dependency_check_failed_title}" --error "${msg_common_dependency_not_found_text} $1"
-        exit 1
+        exit 2
     fi
 }
 
@@ -313,12 +307,12 @@ exec_convert() {
     local base="${name%.*}"
     local ext="${name##*.}"
 
-    if [ "${ext}" != "${format}" ]; then
-        if [ "${format}" == "jxl" ] && command -v cjxl &> /dev/null; then
+    if [ "${ext,,}" != "${format,,}" ]; then
+        if [ "${format}" == "jxl" ] && command -v cjxl &>/dev/null; then
             OUTPUT=$(cjxl "${inputfile}" "${dir}/${base}.${format}" 2>&1)
         else
-            check_dep mogrify
-            OUTPUT=$(mogrify -format "${format}" "${inputfile}" 2>&1)
+            check_dep magick
+            OUTPUT=$(magick mogrify -format "${format}" "${inputfile}" 2>&1)
         fi
     fi
 
@@ -328,7 +322,6 @@ exec_convert() {
 
 exec_resize() {
 
-    check_dep mogrify
     check_dep magick
 
     local inputfile="$1"
@@ -353,6 +346,9 @@ exec_resize() {
         else
             OUTPUT=$(magick "${inputfile}" -geometry "x${scale_factor}>" "${dir}/${base}_resized_${scale_factor}px.${ext}" 2>&1)
         fi
+    else
+        OUTPUT="Invalid scale factor '${scale_factor}': must end in '%' or 'px'."
+        return 1
     fi
 
     return $?
@@ -361,7 +357,6 @@ exec_resize() {
 
 exec_rotate() {
 
-    check_dep mogrify
     check_dep magick
 
     local inputfile="$1"
@@ -375,15 +370,15 @@ exec_rotate() {
 
     if [ "${overwrite}" = true ]; then
         if [ "${angle}" = "auto" ]; then
-            OUTPUT=$(mogrify -auto-orient "${inputfile}" 2>&1)
+            OUTPUT=$(magick mogrify -auto-orient "${inputfile}" 2>&1)
         else
-            OUTPUT=$(mogrify -rotate "${angle}" "${inputfile}" 2>&1)
+            OUTPUT=$(magick mogrify -rotate "${angle}" "${inputfile}" 2>&1)
         fi
     else
         if [ "${angle}" = "auto" ]; then
-            OUTPUT=$(magick "${inputfile}" -auto-orient "${dir}/${base}_rotated_${angle}°.${ext}" 2>&1)
+            OUTPUT=$(magick "${inputfile}" -auto-orient "${dir}/${base}_rotated_${angle}.${ext}" 2>&1)
         else
-            OUTPUT=$(magick "${inputfile}" -rotate "${angle}" "${dir}/${base}_rotated_${angle}°.${ext}" 2>&1)
+            OUTPUT=$(magick "${inputfile}" -rotate "${angle}" "${dir}/${base}_rotated_${angle}deg.${ext}" 2>&1)
         fi
     fi
 
@@ -393,7 +388,6 @@ exec_rotate() {
 
 exec_mirror() {
 
-    check_dep mogrify
     check_dep magick
 
     local inputfile="$1"
@@ -406,7 +400,7 @@ exec_mirror() {
     local ext="${name##*.}"
 
     if [ "${overwrite}" = true ]; then
-        OUTPUT=$(mogrify -"${mirrordirection}" "${inputfile}" 2>&1)
+        OUTPUT=$(magick mogrify -"${mirrordirection}" "${inputfile}" 2>&1)
     else
         OUTPUT=$(magick "${inputfile}" -"${mirrordirection}" "${dir}/${base}_${mirrordirection}.${ext}" 2>&1)
     fi
@@ -417,7 +411,7 @@ exec_mirror() {
 
 exec_jpeg_reencode() {
 
-    check_dep cjpegli
+    check_dep magick
 
     local inputfile="$1"
     local quality="$JPEG_QUALITY"
@@ -428,7 +422,9 @@ exec_jpeg_reencode() {
     local base="${name%.*}"
     local ext="${name##*.}"
 
-    OUTPUT=$(cjpegli -q ${quality} "${inputfile}" "${dir}/${base}_reencoded-${quality}.${ext}" 2>&1)
+    # -strip mirrors cjpegli's previous behaviour, which never carried EXIF/ICC
+    # metadata along by default. Remove -strip here if metadata should survive.
+    OUTPUT=$(magick "${inputfile}" -strip -define jpeg:optimize-coding=true -quality "${quality}" "${dir}/${base}_reencoded-${quality}.${ext}" 2>&1)
 
     if [ "${overwrite}" = true ] && [ $? -eq 0 ]; then
         rm "${inputfile}"
@@ -441,7 +437,6 @@ exec_jpeg_reencode() {
 exec_jpeg_prepare_to_publish() {
 
     check_dep magick
-    check_dep cjpegli
 
     local inputfile="$1"
     local width="$WIDTH"
@@ -455,30 +450,22 @@ exec_jpeg_prepare_to_publish() {
     local tmpfile
     tmpfile=$(mktemp -p "${dir}" --suffix=".${ext}")
 
-    OUTPUT=$(magick "${inputfile}" -auto-orient -resize "${width}x${width}>" -strip "${tmpfile}" 2>&1)
+    # Single pass: resize, strip metadata and encode to the final quality in
+    # one step, so the pixel data only ever goes through one lossy JPEG
+    # encode (the old two-step magick+cjpegli pipeline re-encoded twice,
+    # losing quality it didn't need to lose).
+    OUTPUT=$(magick "${inputfile}" -auto-orient -resize "${width}x${width}>" -strip -define jpeg:optimize-coding=true -quality 70 "${tmpfile}" 2>&1)
     rc=$?
     if [ $rc -ne 0 ]; then
-        rm "${tmpfile}"
+        rm -f "${tmpfile}"
         return $rc
     fi
-
-    local tmpfile2
-    tmpfile2=$(mktemp -p "${dir}" --suffix=".${ext}")
-
-    OUTPUT=$(cjpegli -q 70 "${tmpfile}" "${tmpfile2}" 2>&1)
-    rc=$?
-    if [ $rc -ne 0 ]; then
-        rm "${tmpfile}"
-        rm "${tmpfile2}"
-        return $rc
-    fi
-    rm "${tmpfile}"
 
     if [ "${overwrite}" = true ]; then
         rm "${inputfile}"
-        mv "${tmpfile2}" "${inputfile}"
+        mv "${tmpfile}" "${inputfile}"
     else
-        mv "${tmpfile2}" "${dir}/${base}_to_publish.${ext}"
+        mv "${tmpfile}" "${dir}/${base}_to_publish.${ext}"
     fi
 
     return 0
@@ -487,7 +474,6 @@ exec_jpeg_prepare_to_publish() {
 
 exec_jpeg_make_progressive() {
 
-    check_dep mogrify
     check_dep magick
 
     local inputfile="$1"
@@ -499,7 +485,7 @@ exec_jpeg_make_progressive() {
     local ext="${name##*.}"
 
     if [ "${overwrite}" = true ]; then
-        OUTPUT=$(mogrify -interlace Plane "${inputfile}" 2>&1)
+        OUTPUT=$(magick mogrify -interlace Plane "${inputfile}" 2>&1)
     else
         OUTPUT=$(magick "${inputfile}" -interlace Plane "${dir}/${base}_progressive.${ext}" 2>&1)
     fi
@@ -755,18 +741,18 @@ iterate_files() {
     i=1
 
     NID=0
-    while (( i <= file_count )); do
+    while ((i <= file_count)); do
 
         local file="${!i}"
         local basename_file
         basename_file="$(basename "$file")"
 
         if [ ! -f "${file}" ]; then
-            notify-send -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u critical "$(eval echo "${msg_common_file_not_found}")"
-            break
+            notify-send -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u critical "${msg_title}" "$(eval echo "${msg_common_file_not_found}")"
+            exit 2
         fi
 
-        NID=$(notify-send -t 300000 -p -r $NID -i image-x-generic -a "${msg_common_notify_title}" -u normal "Processing" "$(basename ${file}) ($i/$file_count)...")
+        NID=$(notify-send -t 300000 -p -r $NID -i image-x-generic -a "${msg_common_notify_title}" -u normal "${msg_common_processing_title}" "$(basename ${file}) ($i/$file_count)...")
 
         case $command in
         convert)
@@ -827,9 +813,9 @@ iterate_files() {
     done
 
     if [ $file_count -gt 1 ]; then
-        notify-send -r $NID -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u normal "Processing (finished)" "$file_count image files"
+        notify-send -r $NID -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u normal "${msg_common_processing_finished_title}" "$file_count image files"
     else
-        notify-send -r $NID -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u normal "Processing (finished)" "$(basename ${file})"
+        notify-send -r $NID -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u normal "${msg_common_processing_finished_title}" "$(basename ${file})"
     fi
 
 }

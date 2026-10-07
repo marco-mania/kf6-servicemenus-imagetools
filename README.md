@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2021-2026 Marco Nelles <dev at maniatek dot de>
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
 # KDE Service Menus for Image File Processing
 
 Enhance your image file workflows with KDE service menus, tailored for efficient processing.
@@ -8,13 +14,17 @@ Enhance your image file workflows with KDE service menus, tailored for efficient
 
 To use these service menus, ensure the following are installed:
 
-- [KDE](https://www.kde.org/)
-- [libnotify](https://github.com/GNOME/libnotify)
-- [ImageMagick](https://imagemagick.org/index.php) (IM7+)
-- [JPEG XL reference implementation](https://github.com/libjxl/libjxl)
+- [KDE](https://www.kde.org/) (`kdialog`)
+- [libnotify](https://github.com/GNOME/libnotify) (`notify-send`)
+- [ImageMagick](https://imagemagick.org/index.php) (IM7+, `magick`)
 - [Oxipng](https://github.com/oxipng/oxipng)
 - [pngquant](https://pngquant.org/)
 - [Jpegoptim](https://github.com/tjko/jpegoptim)
+
+Optional (only needed for the "Convert to JPEG XL" action; without it, that
+action falls back to ImageMagick's own JPEG XL delegate, if built with one):
+
+- [JPEG XL reference implementation](https://github.com/libjxl/libjxl) (`cjxl`)
 
 ---
 
@@ -25,7 +35,9 @@ To use these service menus, ensure the following are installed:
 Use the following command to install the required tools:
 
 ```bash
-sudo pacman -S imagemagick perl-image-exiftool libjxl optipng pngquant jpegotim qt6-tools
+sudo pacman -S imagemagick kdialog libnotify oxipng pngquant jpegoptim
+# optional, only for native "Convert to JPEG XL":
+sudo pacman -S libjxl
 ```
 
 ### System-Wide Installation
