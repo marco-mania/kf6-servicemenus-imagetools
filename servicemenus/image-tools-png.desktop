@@ -11,8 +11,8 @@ ServiceTypes=KonqPopupMenu/Plugin,image/png
 TryExec=imagetools-kdialog
 Type=Service
 X-KDE-Priority=TopLevel
-X-KDE-Submenu=Image processing (PNG)
-X-KDE-Submenu[de]=Bildbearbeitung (PNG)
+X-KDE-Submenu=Tools (PNG)
+X-KDE-Submenu[de]=Werkzeuge (PNG)
 
 ################################################################################
 

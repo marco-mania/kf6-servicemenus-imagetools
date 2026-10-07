@@ -1,0 +1,73 @@
+# Part of kf6-servicemenus-imagetools
+#
+# SPDX-FileCopyrightText: 2021-2026 Marco Nelles <dev at maniatek dot de>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[Desktop Entry]
+Actions=convert_gif;convert_jpeg;convert_jxl;convert_png;convert_tiff;convert_webp;convert_custom;
+MimeType=image/*
+Name=Image convert service menu
+ServiceTypes=KonqPopupMenu/Plugin,image/*
+TryExec=imagetools-kdialog
+Type=Service
+X-KDE-Priority=TopLevel
+X-KDE-Submenu=Convert
+X-KDE-Submenu[de]=Umwandeln
+
+################################################################################
+
+[Desktop Action convert_gif]
+Exec=imagetools-kdialog convert gif %F
+Icon=image-gif
+Terminal=false
+Type=Application
+Name=Convert to GIF
+Name[de]=In GIF umwandeln
+
+[Desktop Action convert_jpeg]
+Exec=imagetools-kdialog convert jpg %F
+Icon=image-jpeg
+Terminal=false
+Type=Application
+Name=Convert to JPEG
+Name[de]=In JPEG umwandeln
+
+[Desktop Action convert_jxl]
+Exec=imagetools-kdialog convert jxl %F
+Icon=image-jxl
+Terminal=false
+Type=Application
+Name=Convert to JPEG XL
+Name[de]=In JPEG XL umwandeln
+
+[Desktop Action convert_png]
+Exec=imagetools-kdialog convert png %F
+Icon=image-png
+Terminal=false
+Type=Application
+Name=Convert to PNG
+Name[de]=In PNG umwandeln
+
+[Desktop Action convert_tiff]
+Exec=imagetools-kdialog convert tif %F
+Icon=image-tiff
+Terminal=false
+Type=Application
+Name=Convert to TIFF
+Name[de]=In TIFF umwandeln
+
+[Desktop Action convert_webp]
+Exec=imagetools-kdialog convert webp %F
+Icon=image-webp
+Terminal=false
+Type=Application
+Name=Convert to WebP
+Name[de]=In WebP umwandeln
+
+[Desktop Action convert_custom]
+Exec=imagetools-kdialog convert custom %F
+Icon=image
+Terminal=false
+Type=Application
+Name=Convert to...
+Name[de]=Benutzerdefinierte Umwandlung...

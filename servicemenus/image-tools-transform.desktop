@@ -4,73 +4,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 [Desktop Entry]
-Actions=convert_gif;convert_jpeg;convert_jxl;convert_png;convert_tiff;convert_webp;convert_custom;_SEPARATOR_;resize_25;resize_50;resize_75;_SEPARATOR_;resize_720;resize_1080;resize_1440;resize_2160;resize_4320;resize_custom;_SEPARATOR_;rotate_90;rotate_180;rotate_270;rotate_custom;rotate_auto;_SEPARATOR_;mirror_vertical;mirror_horizontal;_SEPARATOR_;strip;_SEPARATOR_;gen_icon;gen_icon_rectangle;gen_favicon;_SEPARATOR_;gen_optimized_text_img
+Actions=resize_25;resize_50;resize_75;_SEPARATOR_;resize_720;resize_1080;resize_1440;resize_2160;resize_4320;resize_custom;_SEPARATOR_;rotate_90;rotate_180;rotate_270;rotate_custom;rotate_auto;_SEPARATOR_;mirror_vertical;mirror_horizontal
 MimeType=image/*
-Name=image tools service menu
+Name=Image transform service menu
 ServiceTypes=KonqPopupMenu/Plugin,image/*
 TryExec=imagetools-kdialog
 Type=Service
 X-KDE-Priority=TopLevel
-X-KDE-Submenu=Image processing
-X-KDE-Submenu[de]=Bildbearbeitung
-
-################################################################################
-
-[Desktop Action convert_gif]
-Exec=imagetools-kdialog convert gif %F
-Icon=image-gif
-Terminal=false
-Type=Application
-Name=Convert to GIF
-Name[de]=In GIF umwandeln
-
-[Desktop Action convert_jpeg]
-Exec=imagetools-kdialog convert jpg %F
-Icon=image-jpeg
-Terminal=false
-Type=Application
-Name=Convert to JPEG
-Name[de]=In JPEG umwandeln
-
-[Desktop Action convert_jxl]
-Exec=imagetools-kdialog convert jxl %F
-Icon=image-jxl
-Terminal=false
-Type=Application
-Name=Convert to JPEG XL
-Name[de]=In JPEG XL umwandeln
-
-[Desktop Action convert_png]
-Exec=imagetools-kdialog convert png %F
-Icon=image-png
-Terminal=false
-Type=Application
-Name=Convert to PNG
-Name[de]=In PNG umwandeln
-
-[Desktop Action convert_tiff]
-Exec=imagetools-kdialog convert tif %F
-Icon=image-tiff
-Terminal=false
-Type=Application
-Name=Convert to TIFF
-Name[de]=In TIFF umwandeln
-
-[Desktop Action convert_webp]
-Exec=imagetools-kdialog convert webp %F
-Icon=image-webp
-Terminal=false
-Type=Application
-Name=Convert to WebP
-Name[de]=In WebP umwandeln
-
-[Desktop Action convert_custom]
-Exec=imagetools-kdialog convert custom %F
-Icon=image
-Terminal=false
-Type=Application
-Name=Convert to...
-Name[de]=Benutzerdefinierte Umwandlung...
+X-KDE-Submenu=Transform
+X-KDE-Submenu[de]=Transformieren
 
 ################################################################################
 
@@ -207,47 +149,3 @@ Terminal=false
 Type=Application
 Name=Mirror horizontally
 Name[de]=Horizontal spiegeln
-
-################################################################################
-
-[Desktop Action strip]
-Exec=imagetools-kdialog strip %F
-Icon=knotes_date
-Terminal=false
-Type=Application
-Name=Strip all (unnecessary) metadata
-Name[de]=Alle Metadaten entfernen
-
-################################################################################
-
-[Desktop Action gen_icon]
-Exec=imagetools-kdialog gen_icon %F
-Icon=image-ico
-Terminal=false
-Type=Application
-Name=Generate icon (PNG, 360x360px)
-Name[de]=Icon generieren (PNG, 360x360px)
-
-[Desktop Action gen_icon_rectangle]
-Exec=imagetools-kdialog gen_icon_rectangle %F
-Icon=image-ico
-Terminal=false
-Type=Application
-Name=Generate icon (PNG, 440x360px)
-Name[de]=Icon generieren (PNG, 440x360px)
-
-[Desktop Action gen_favicon]
-Exec=imagetools-kdialog gen_favicon %F
-Icon=image-ico
-Terminal=false
-Type=Application
-Name=Generate favicon
-Name[de]=Favicon generieren
-
-[Desktop Action gen_optimized_text_img]
-Exec=imagetools-kdialog gen_optimized_text_img %F
-Icon=text-x-plain
-Terminal=false
-Type=Application
-Name=Generate optimized text images
-Name[de]=Bild für Text optimieren
