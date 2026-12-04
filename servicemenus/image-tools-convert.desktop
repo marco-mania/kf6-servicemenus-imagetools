@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 [Desktop Entry]
-Actions=convert_gif;convert_jpeg;convert_jxl;convert_png;convert_tiff;convert_webp;convert_custom;
+Actions=convert_gif;convert_jpeg;convert_jxl;convert_png;convert_png_compressed;convert_tiff;convert_webp;convert_custom;
 MimeType=image/*
 Name=Image convert service menu
 ServiceTypes=KonqPopupMenu/Plugin,image/*
@@ -47,6 +47,14 @@ Terminal=false
 Type=Application
 Name=Convert to PNG
 Name[de]=In PNG umwandeln
+
+[Desktop Action convert_png_compressed]
+Exec=imagetools-kdialog convert_png_compressed custom %F
+Icon=image-png
+Terminal=false
+Type=Application
+Name=Convert to PNG (highly compressed)
+Name[de]=In PNG umwandeln (hochkomprimiert)
 
 [Desktop Action convert_tiff]
 Exec=imagetools-kdialog convert tif %F

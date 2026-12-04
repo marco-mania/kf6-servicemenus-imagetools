@@ -5,16 +5,30 @@
 # SPDX-FileCopyrightText: 2021-2026 Marco Nelles <dev at maniatek dot de>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-readonly PROGNAME="$(basename "$0")"
+readonly PROGNAME="${0##*/}"
+
+## language detection (LANGUAGE may be "de", "de_DE:en_US", ...; fall back to the locale)
+
+detect_lang() {
+
+    local l="${LANGUAGE%%:*}"
+    if [ -z "${l}" ]; then
+        l="${LC_ALL:-${LC_MESSAGES:-${LANG}}}"
+    fi
+    printf '%s' "${l}"
+
+}
+
+UI_LANG="$(detect_lang)"
 
 function help() {
 
     case $1 in
-    de_DE)
+    de | de_* | de.* | de@*)
 
         echo "Image Tool Collection für KDE-Service-Menüs
 
-Verwendung: ${PROGNAME} <Befehl> --
+Verwendung: ${PROGNAME} <Befehl> [Argument] <Datei>...
 
 Befehle:
     help, -h, --help
@@ -23,21 +37,25 @@ Befehle:
     convert <Format|custom>
         Konvertiert das Bild in das gewünschte Format. Eine vollständige Liste unterstützter Formate auflisten mit: \"mogrify -list format\".
 
+    convert_png_compressed <Pixel|BxH|custom>
+        Konvertiert das Bild in ein hochkomprimiertes PNG (32 Farben, pngquant + oxipng) in der angegebenen Zielgröße unter Beibehaltung des Seitenverhältnisses.
+
     resize <Prozent|Pixel|custom>
         Ändert die Bildgröße. Geben Sie den Skalierungsfaktor in Prozent oder die Höhe in Pixel an. Die Breite wird automatisch berechnet, um das Seitenverhältnis beizubehalten. Beispiele: \"50%\" oder \"1080px\".
 
-    rotate <Winkel|auto>
+    rotate <Winkel|auto|custom>
         Dreht das Bild um den angegebenen Winkel (in Grad). Positive Werte drehen nach rechts, negative nach links. Beispiele: \"90\" oder \"-90\".
+        Mit \"auto\" wird das Bild anhand der EXIF-Ausrichtung gedreht.
 
     mirror <flip|flop>
         Spiegelt das Bild.
-        - flip: Spiegelung entlang der vertikalen Achse.
-        - flop: Spiegelung entlang der horizontalen Achse.
+        - flip: Vertikales Spiegeln (oben <-> unten).
+        - flop: Horizontales Spiegeln (links <-> rechts).
 
     jpeg_make_progressive
         Kodiert das JPEG als progressiv.
 
-    jpeg_prepare_to_publish <Pixel>
+    jpeg_prepare_to_publish <Pixel|custom>
         Ändert die Größe des JPEG so, dass die längere Seite <Pixel> beträgt, kodiert es mit 70 % Qualität (verlustbehaftet) und entfernt alle unnötigen Metadaten.
 
     jpeg_reencode <Prozent|custom>
@@ -74,11 +92,11 @@ Beispiele:
 "
         ;;
 
-    en_US | *)
+    *)
 
         echo "Image Tool Collection for KDE Service Menus
 
-Usage: ${PROGNAME} <command> --
+Usage: ${PROGNAME} <command> [argument] <file>...
 
 Commands:
     help, -h, --help
@@ -87,21 +105,25 @@ Commands:
     convert <format|custom>
         Convert the image to the desired format. A full list of supported formats can be obtained with: \"mogrify -list format\".
 
+    convert_png_compressed <pixels|WxH|custom>
+        Convert the image to a highly compressed PNG (32 colors, pngquant + oxipng) at the specified target size while preserving the aspect ratio.
+
     resize <percent|pixel|custom>
         Resize the image. Specify the scale factor as a percentage or the height in pixels. The width will be calculated automatically to preserve the aspect ratio. Examples: \"50%\" or \"1080px\".
 
-    rotate <angle|auto>
+    rotate <angle|auto|custom>
         Rotate the image by the specified angle in degrees. Positive values rotate to the right, negative values to the left. Examples: \"90\" or \"-90\".
+        With \"auto\" the image is rotated according to its EXIF orientation.
 
     mirror <flip|flop>
         Mirror the image.
-        - flip: Mirror along the vertical axis.
-        - flop: Mirror along the horizontal axis.
+        - flip: Mirror vertically (top <-> bottom).
+        - flop: Mirror horizontally (left <-> right).
 
     jpeg_make_progressive
         Encode the JPEG as progressive.
 
-    jpeg_prepare_to_publish <pixels>
+    jpeg_prepare_to_publish <pixels|custom>
         Resize the JPEG so that the longer side has <pixels>, re-encode it with 70% quality (lossy), and strip all unnecessary metadata.
 
     jpeg_reencode <percent|custom>
@@ -149,12 +171,13 @@ function load_lang() {
 
     case $1 in
 
-    de_DE)
+    de | de_* | de.* | de@*)
 
         msg_common_notify_title="Service Menu Image Tools"
 
         msg_common_processing_title="Verarbeitung läuft"
         msg_common_processing_finished_title="Verarbeitung (abgeschlossen)"
+        msg_common_files_processed="\$count Bilddateien"
 
         msg_common_dependency_check_failed_title="Abhängigkeitsprüfung fehlgeschlagen"
         msg_common_dependency_not_found_text="Benötigte Abhängigkeit nicht gefunden:"
@@ -170,9 +193,16 @@ function load_lang() {
         msg_common_error="Ein Fehler ist aufgetreten."
         msg_common_file_not_found="Datei \$basename_file nicht gefunden."
         msg_common_command_not_found_text="Kommando \$command nicht gefunden."
+        msg_common_no_files="Keine Dateien angegeben."
+        msg_common_invalid_input="Ungültige Eingabe: \$value (erwartet: \$expected)."
 
         msg_convert_title="Bildkonvertierung"
         msg_convert_format_text="Geben Sie das gewünschte Format ein.\nEine vollständige Liste erhalten Sie in der Shell mit: mogrify -list format\noder im ImageMagick-Handbuch."
+        msg_convert_target_exists="Zieldatei existiert bereits: \$target"
+
+        msg_convert_png_compressed_title="In hochkomprimiertes PNG umwandeln"
+        msg_convert_png_compressed_size_text="Geben Sie die Zielgröße in Pixeln ein (das Seitenverhältnis bleibt erhalten).\nBeispiele: 1600 (maximale Seitenlänge) oder 1920x1080:"
+        msg_convert_png_compressed_invalid_size="Ungültige Größenangabe: \$SIZE_ARG (erwartet z. B. 1600 oder 1920x1080)."
 
         msg_resize_title="Bildgrößenänderung"
         msg_resize_scale_text="Geben Sie den Skalierungsfaktor in Prozent oder die Höhe in Pixel ein. Die Breite wird berechnet, um das Seitenverhältnis beizubehalten.\nGültige Werte sind z. B.: 50% oder 1080px:"
@@ -195,6 +225,7 @@ function load_lang() {
 
         msg_png_optimize_title="PNG-Dateien optimieren (verlustfrei)"
         msg_png_reencode_and_optimize_lossy="PNG-Dateien neukodieren (verlustbehaftet)"
+        msg_png_lossy_quality_not_reachable="\$filename: Qualitätsziel (60-80) nicht erreichbar, Datei bleibt unverändert."
 
         msg_strip_title="Metadaten aus Bildern entfernen"
 
@@ -208,16 +239,17 @@ function load_lang() {
 
         ;;
 
-    en_US | *)
+    *)
 
         msg_common_notify_title="Service Menu Image Tools"
 
         msg_common_processing_title="Processing"
         msg_common_processing_finished_title="Processing (finished)"
+        msg_common_files_processed="\$count image files"
 
         msg_common_dependency_check_failed_title="Dependency check failed"
         msg_common_dependency_not_found_text="Required dependency not found:"
-        msg_common_kdialog_not_found_text="kdialog not found. Require KDE Plasma Desktop."
+        msg_common_kdialog_not_found_text="kdialog not found. Requires KDE Plasma Desktop."
         msg_common_notifysend_not_found_text="notify-send not found"
 
         msg_common_command_check_failed_title="Command check failed"
@@ -229,9 +261,16 @@ function load_lang() {
         msg_common_error="An error has occurred."
         msg_common_file_not_found="File \$basename_file not found."
         msg_common_command_not_found_text="Command \$command not found."
+        msg_common_no_files="No files specified."
+        msg_common_invalid_input="Invalid input: \$value (expected: \$expected)."
 
         msg_convert_title="Conversion of images"
         msg_convert_format_text="Type the format you want.\nA complete list can be obtained from the shell with: mogrify -list format\nor by consulting the ImageMagick manual."
+        msg_convert_target_exists="Target file already exists: \$target"
+
+        msg_convert_png_compressed_title="Convert to highly compressed PNG"
+        msg_convert_png_compressed_size_text="Enter the target size in pixels (aspect ratio will be preserved).\nExamples: 1600 (maximum side length) or 1920x1080:"
+        msg_convert_png_compressed_invalid_size="Invalid size specification: \$SIZE_ARG (expected e.g. 1600 or 1920x1080)."
 
         msg_resize_title="Resizing of images"
         msg_resize_scale_text="Type the scale factor in percentage or the height in pixels. Width will be calculated to preserve the aspect ratio.\nValid values can be: 50% or 1080px:"
@@ -254,12 +293,13 @@ function load_lang() {
 
         msg_png_optimize_title="Optimizing of png files (lossless)"
         msg_png_reencode_and_optimize_lossy="Reencoding and optimizing of png files (lossy)"
+        msg_png_lossy_quality_not_reachable="\$filename: quality target (60-80) not reachable, file left unchanged."
 
-        msg_strip_title="Striping of metadata from images"
+        msg_strip_title="Stripping of metadata from images"
 
         msg_gen_icon_title="Generating icon from images"
 
-        msg_gen_icon_rectangle_title="Generating icon from images"
+        msg_gen_icon_rectangle_title="Generating rectangular icon from images"
 
         msg_gen_favicon_title="Generating favicon from images"
 
@@ -271,19 +311,95 @@ function load_lang() {
 
 }
 
-load_lang ${LANGUAGE%%:*}
+load_lang "${UI_LANG}"
+
+## helpers
+
+# Substitute $name placeholders in a message template (no eval, so file names
+# with spaces, globs or other special characters are passed through verbatim).
+# Usage: tpl "template" name1 value1 [name2 value2 ...]
+tpl() {
+
+    local s="$1"
+    shift
+    while [ $# -ge 2 ]; do
+        s="${s//"\$$1"/"$2"}"
+        shift 2
+    done
+    printf '%s' "${s}"
+
+}
+
+notify_send() {
+
+    notify-send -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" "$@"
+
+}
+
+abort_by_user() {
+
+    notify_send -u normal "${msg_title}" "${msg_common_abort}"
+    exit 2
+
+}
+
+fail_dialog() {
+
+    kdialog --title "${msg_title}" --error "$1"
+    exit 2
+
+}
+
+invalid_input() {
+
+    fail_dialog "$(tpl "${msg_common_invalid_input}" value "$1" expected "$2")"
+
+}
+
+ask_input() {
+
+    kdialog --icon configure --title "${msg_title}" --inputbox "$@"
+
+}
+
+# Split a path into the variables dir, base and ext of the calling function.
+# The caller must declare them with "local dir base ext".
+split_path() {
+
+    local name="${1##*/}"
+    dir=$(dirname -- "$1")
+    base="${name%.*}"
+    ext="${name##*.}"
+
+}
+
+# Create a temporary file next to <ref> with the same extension and the same
+# permissions (mktemp alone would create it with mode 0600).
+mktemp_like() {
+
+    local dir base ext tmp
+    split_path "$1"
+    tmp=$(mktemp -p "${dir}" --suffix=".${ext}") || return 1
+    chmod --reference="$1" -- "${tmp}" 2>/dev/null
+    printf '%s' "${tmp}"
+
+}
 
 ## Check core dependencies (required for UI)
 
-if ! command -v kdialog &>/dev/null; then
-    echo "${msg_common_kdialog_not_found_text}"
-    exit 2
-fi
+check_core_deps() {
 
-if ! command -v notify-send &>/dev/null; then
-    kdialog --title "${msg_common_notify_title}" --error "${msg_common_notifysend_not_found_text}"
-    exit 2
-fi
+    if ! command -v kdialog &>/dev/null; then
+        echo "${msg_common_kdialog_not_found_text}" >&2
+        exit 2
+    fi
+
+    if ! command -v notify-send &>/dev/null; then
+        kdialog --title "${msg_common_notify_title}" --error "${msg_common_notifysend_not_found_text}"
+        exit 2
+    fi
+
+}
 
 ## Dependency check function (lazy loading)
 
@@ -299,24 +415,100 @@ check_dep() {
 exec_convert() {
 
     local inputfile="$1"
-    local format="$FORMAT"
+    local format="${FORMAT}"
 
-    local dir
-    dir=$(dirname -- "${inputfile}")
-    local name="${inputfile##*/}"
-    local base="${name%.*}"
-    local ext="${name##*.}"
+    local dir base ext
+    split_path "${inputfile}"
 
-    if [ "${ext,,}" != "${format,,}" ]; then
-        if [ "${format}" == "jxl" ] && command -v cjxl &>/dev/null; then
-            OUTPUT=$(cjxl "${inputfile}" "${dir}/${base}.${format}" 2>&1)
-        else
-            check_dep magick
-            OUTPUT=$(magick mogrify -format "${format}" "${inputfile}" 2>&1)
-        fi
+    if [ "${ext,,}" = "${format,,}" ]; then
+        return 0
     fi
 
-    return $?
+    # mogrify -format / cjxl would silently overwrite an existing target
+    local target="${dir}/${base}.${format,,}"
+    if [ -e "${target}" ]; then
+        OUTPUT="$(tpl "${msg_convert_target_exists}" target "${target}")"
+        return 1
+    fi
+
+    if [ "${format,,}" = "jxl" ] && command -v cjxl &>/dev/null; then
+        OUTPUT=$(cjxl "${inputfile}" "${target}" 2>&1)
+    else
+        check_dep magick
+        OUTPUT=$(magick mogrify -format "${format}" "${inputfile}" 2>&1)
+    fi
+
+}
+
+exec_convert_png_compressed() {
+
+    check_dep magick
+    check_dep pngquant
+    check_dep oxipng
+
+    local inputfile="$1"
+    local target_w="${TARGET_W}"
+    local target_h="${TARGET_H}"
+    local color_count="${COLOR_COUNT:-32}"
+
+    local dir base ext
+    split_path "${inputfile}"
+
+    local target_geo="${target_w}x${target_h}"
+
+    # first frame only, EXIF orientation applied (otherwise w/h are swapped for rotated photos)
+    local curr_w curr_h
+    read -r curr_w curr_h < <(magick "${inputfile}[0]" -auto-orient -format "%w %h\n" info: 2>/dev/null)
+    if [ -z "${curr_w}" ] || [ -z "${curr_h}" ]; then
+        OUTPUT=$(magick identify "${inputfile}" 2>&1)
+        [ -z "${OUTPUT}" ] && OUTPUT="${msg_common_error}"
+        return 1
+    fi
+
+    local -a resize_opts=()
+    if { [ "${curr_w}" -eq "${target_w}" ] && [ "${curr_h}" -le "${target_h}" ]; } ||
+        { [ "${curr_h}" -eq "${target_h}" ] && [ "${curr_w}" -le "${target_w}" ]; }; then
+        resize_opts=()
+    elif [ "${curr_w}" -lt "${target_w}" ] && [ "${curr_h}" -lt "${target_h}" ]; then
+        resize_opts=(-filter Catrom -resize "${target_geo}" -unsharp 0x0.75+1.0+0.05)
+    else
+        resize_opts=(-filter Lanczos -distort resize "${target_geo}" -unsharp 0x0.75+1.0+0.05)
+    fi
+
+    local tmpdir
+    tmpdir=$(mktemp -d) || return 1
+    local temp_step1="${tmpdir}/step1.png"
+    local temp_step2="${tmpdir}/step2.png"
+    local temp_step3="${tmpdir}/step3.png"
+
+    OUTPUT=$(magick "${inputfile}[0]" -auto-orient "${resize_opts[@]}" -despeckle -strip "${temp_step1}" 2>&1)
+    local rc=$?
+    if [ $rc -ne 0 ] || [ ! -f "${temp_step1}" ]; then
+        rm -rf "${tmpdir}"
+        return $((rc != 0 ? rc : 1))
+    fi
+
+    OUTPUT=$(pngquant "${color_count}" --speed 1 --force --output "${temp_step2}" -- "${temp_step1}" 2>&1)
+    rc=$?
+    if [ $rc -ne 0 ] || [ ! -f "${temp_step2}" ]; then
+        rm -rf "${tmpdir}"
+        return $((rc != 0 ? rc : 1))
+    fi
+
+    local outputfile="${dir}/${base}.png"
+    if [ "${overwrite}" != true ] && [ -e "${outputfile}" ]; then
+        outputfile="${dir}/${base}_compressed.png"
+    fi
+
+    OUTPUT=$(oxipng -o max --out "${temp_step3}" "${temp_step2}" 2>&1)
+    rc=$?
+    if [ $rc -eq 0 ] && [ -f "${temp_step3}" ]; then
+        mv -f -- "${temp_step3}" "${outputfile}"
+        rc=$?
+    fi
+    rm -rf "${tmpdir}"
+
+    return $rc
 
 }
 
@@ -325,33 +517,28 @@ exec_resize() {
     check_dep magick
 
     local inputfile="$1"
-    local scale_factor="$SCALE_FACTOR"
+    local scale_factor="${SCALE_FACTOR}"
 
-    local dir
-    dir=$(dirname -- "${inputfile}")
-    local name="${inputfile##*/}"
-    local base="${name%.*}"
-    local ext="${name##*.}"
+    local dir base ext
+    split_path "${inputfile}"
 
-    if [ "${scale_factor: -1}" == "%" ]; then
+    if [ "${scale_factor: -1}" = "%" ]; then
         if [ "${overwrite}" = true ]; then
-            OUTPUT=$(magick mogrify -resize "${scale_factor}" "${inputfile}" 2>&1)
+            OUTPUT=$(magick mogrify -auto-orient -resize "${scale_factor}" "${inputfile}" 2>&1)
         else
-            OUTPUT=$(magick "${inputfile}" -resize "${scale_factor}" "${dir}/${base}_resized_${scale_factor}.${ext}" 2>&1)
+            OUTPUT=$(magick "${inputfile}" -auto-orient -resize "${scale_factor}" "${dir}/${base}_resized_${scale_factor}.${ext}" 2>&1)
         fi
-    elif [ "${scale_factor: -2}" == "px" ]; then
+    elif [ "${scale_factor: -2}" = "px" ]; then
         scale_factor=${scale_factor::-2}
         if [ "${overwrite}" = true ]; then
-            OUTPUT=$(magick mogrify -geometry "x${scale_factor}>" "${inputfile}" 2>&1)
+            OUTPUT=$(magick mogrify -auto-orient -geometry "x${scale_factor}>" "${inputfile}" 2>&1)
         else
-            OUTPUT=$(magick "${inputfile}" -geometry "x${scale_factor}>" "${dir}/${base}_resized_${scale_factor}px.${ext}" 2>&1)
+            OUTPUT=$(magick "${inputfile}" -auto-orient -geometry "x${scale_factor}>" "${dir}/${base}_resized_${scale_factor}px.${ext}" 2>&1)
         fi
     else
         OUTPUT="Invalid scale factor '${scale_factor}': must end in '%' or 'px'."
         return 1
     fi
-
-    return $?
 
 }
 
@@ -360,29 +547,25 @@ exec_rotate() {
     check_dep magick
 
     local inputfile="$1"
-    local angle="$ANGLE"
+    local angle="${ANGLE}"
 
-    local dir
-    dir=$(dirname -- "${inputfile}")
-    local name="${inputfile##*/}"
-    local base="${name%.*}"
-    local ext="${name##*.}"
+    local dir base ext
+    split_path "${inputfile}"
 
-    if [ "${overwrite}" = true ]; then
-        if [ "${angle}" = "auto" ]; then
-            OUTPUT=$(magick mogrify -auto-orient "${inputfile}" 2>&1)
-        else
-            OUTPUT=$(magick mogrify -rotate "${angle}" "${inputfile}" 2>&1)
-        fi
-    else
-        if [ "${angle}" = "auto" ]; then
-            OUTPUT=$(magick "${inputfile}" -auto-orient "${dir}/${base}_rotated_${angle}.${ext}" 2>&1)
-        else
-            OUTPUT=$(magick "${inputfile}" -rotate "${angle}" "${dir}/${base}_rotated_${angle}deg.${ext}" 2>&1)
-        fi
+    # Apply the EXIF orientation first, otherwise the rotation is applied to the
+    # raw pixel data and the (kept) EXIF tag then rotates the result a second time.
+    local -a ops=(-auto-orient)
+    local suffix="rotated_auto"
+    if [ "${angle}" != "auto" ]; then
+        ops+=(-rotate "${angle}")
+        suffix="rotated_${angle}deg"
     fi
 
-    return $?
+    if [ "${overwrite}" = true ]; then
+        OUTPUT=$(magick mogrify "${ops[@]}" "${inputfile}" 2>&1)
+    else
+        OUTPUT=$(magick "${inputfile}" "${ops[@]}" "${dir}/${base}_${suffix}.${ext}" 2>&1)
+    fi
 
 }
 
@@ -391,21 +574,16 @@ exec_mirror() {
     check_dep magick
 
     local inputfile="$1"
-    local mirrordirection="$MIRRORDIRECTION"
+    local mirrordirection="${MIRRORDIRECTION}"
 
-    local dir
-    dir=$(dirname -- "${inputfile}")
-    local name="${inputfile##*/}"
-    local base="${name%.*}"
-    local ext="${name##*.}"
+    local dir base ext
+    split_path "${inputfile}"
 
     if [ "${overwrite}" = true ]; then
-        OUTPUT=$(magick mogrify -"${mirrordirection}" "${inputfile}" 2>&1)
+        OUTPUT=$(magick mogrify -auto-orient -"${mirrordirection}" "${inputfile}" 2>&1)
     else
-        OUTPUT=$(magick "${inputfile}" -"${mirrordirection}" "${dir}/${base}_${mirrordirection}.${ext}" 2>&1)
+        OUTPUT=$(magick "${inputfile}" -auto-orient -"${mirrordirection}" "${dir}/${base}_${mirrordirection}.${ext}" 2>&1)
     fi
-
-    return $?
 
 }
 
@@ -414,24 +592,30 @@ exec_jpeg_reencode() {
     check_dep magick
 
     local inputfile="$1"
-    local quality="$JPEG_QUALITY"
+    local quality="${JPEG_QUALITY}"
 
-    local dir
-    dir=$(dirname -- "${inputfile}")
-    local name="${inputfile##*/}"
-    local base="${name%.*}"
-    local ext="${name##*.}"
+    local dir base ext
+    split_path "${inputfile}"
 
+    local tmpfile rc
+    tmpfile=$(mktemp_like "${inputfile}") || return 1
+
+    # -auto-orient is required because -strip removes the EXIF orientation tag.
     # -strip mirrors cjpegli's previous behaviour, which never carried EXIF/ICC
     # metadata along by default. Remove -strip here if metadata should survive.
-    OUTPUT=$(magick "${inputfile}" -strip -define jpeg:optimize-coding=true -quality "${quality}" "${dir}/${base}_reencoded-${quality}.${ext}" 2>&1)
-
-    if [ "${overwrite}" = true ] && [ $? -eq 0 ]; then
-        rm "${inputfile}"
-        mv "${dir}/${base}_reencoded-${quality}.${ext}" "${inputfile}"
+    OUTPUT=$(magick "${inputfile}" -auto-orient -strip -define jpeg:optimize-coding=true -quality "${quality}" "${tmpfile}" 2>&1)
+    rc=$?
+    if [ $rc -ne 0 ]; then
+        rm -f -- "${tmpfile}"
+        return $rc
     fi
 
-    return $?
+    if [ "${overwrite}" = true ]; then
+        mv -f -- "${tmpfile}" "${inputfile}"
+    else
+        mv -f -- "${tmpfile}" "${dir}/${base}_reencoded-${quality}.${ext}"
+    fi
+
 }
 
 exec_jpeg_prepare_to_publish() {
@@ -439,16 +623,13 @@ exec_jpeg_prepare_to_publish() {
     check_dep magick
 
     local inputfile="$1"
-    local width="$WIDTH"
+    local width="${WIDTH}"
 
-    local dir
-    dir=$(dirname -- "${inputfile}")
-    local name="${inputfile##*/}"
-    local base="${name%.*}"
-    local ext="${name##*.}"
+    local dir base ext
+    split_path "${inputfile}"
 
-    local tmpfile
-    tmpfile=$(mktemp -p "${dir}" --suffix=".${ext}")
+    local tmpfile rc
+    tmpfile=$(mktemp_like "${inputfile}") || return 1
 
     # Single pass: resize, strip metadata and encode to the final quality in
     # one step, so the pixel data only ever goes through one lossy JPEG
@@ -457,18 +638,15 @@ exec_jpeg_prepare_to_publish() {
     OUTPUT=$(magick "${inputfile}" -auto-orient -resize "${width}x${width}>" -strip -define jpeg:optimize-coding=true -quality 70 "${tmpfile}" 2>&1)
     rc=$?
     if [ $rc -ne 0 ]; then
-        rm -f "${tmpfile}"
+        rm -f -- "${tmpfile}"
         return $rc
     fi
 
     if [ "${overwrite}" = true ]; then
-        rm "${inputfile}"
-        mv "${tmpfile}" "${inputfile}"
+        mv -f -- "${tmpfile}" "${inputfile}"
     else
-        mv "${tmpfile}" "${dir}/${base}_to_publish.${ext}"
+        mv -f -- "${tmpfile}" "${dir}/${base}_to_publish.${ext}"
     fi
-
-    return 0
 
 }
 
@@ -478,19 +656,14 @@ exec_jpeg_make_progressive() {
 
     local inputfile="$1"
 
-    local dir
-    dir=$(dirname -- "${inputfile}")
-    local name="${inputfile##*/}"
-    local base="${name%.*}"
-    local ext="${name##*.}"
+    local dir base ext
+    split_path "${inputfile}"
 
     if [ "${overwrite}" = true ]; then
         OUTPUT=$(magick mogrify -interlace Plane "${inputfile}" 2>&1)
     else
         OUTPUT=$(magick "${inputfile}" -interlace Plane "${dir}/${base}_progressive.${ext}" 2>&1)
     fi
-
-    return $?
 
 }
 
@@ -500,33 +673,32 @@ exec_jpeg_optimize_lossless() {
 
     local inputfile="$1"
 
-    local dir
-    dir=$(dirname -- "${inputfile}")
-    local name="${inputfile##*/}"
-    local base="${name%.*}"
-    local ext="${name##*.}"
+    local dir base ext
+    split_path "${inputfile}"
 
     if [ "${overwrite}" = true ]; then
-        OUTPUT=$(jpegoptim "${inputfile}" 2>&1)
-    else
-        local tmpfile=$(mktemp -p "${dir}" --suffix=".${ext}")
-        cp "${inputfile}" "${tmpfile}"
-        OUTPUT=$(jpegoptim "${tmpfile}" 2>&1)
-        local rc=$?
-        if [ $rc -ne 0 ]; then
-            rm -f "${tmpfile}"
-            return $rc
-        fi
-        if [ $(stat -c%s "${tmpfile}") -lt $(stat -c%s "${inputfile}") ]; then
-            mv "${tmpfile}" "${dir}/${base}_optimized.${ext}"
-        else
-            local filename="$(basename ${inputfile})"
-            notify-send -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u normal "${msg_title}" "$(eval echo "${msg_jpeg_optimize_lossless_already_optimized}")"
-            rm "${tmpfile}"
-        fi
+        OUTPUT=$(jpegoptim -- "${inputfile}" 2>&1)
+        return $?
     fi
 
-    return $?
+    local tmpfile rc
+    tmpfile=$(mktemp_like "${inputfile}") || return 1
+    cp -- "${inputfile}" "${tmpfile}"
+    OUTPUT=$(jpegoptim -- "${tmpfile}" 2>&1)
+    rc=$?
+    if [ $rc -ne 0 ]; then
+        rm -f -- "${tmpfile}"
+        return $rc
+    fi
+
+    if [ "$(stat -c%s -- "${tmpfile}")" -lt "$(stat -c%s -- "${inputfile}")" ]; then
+        mv -f -- "${tmpfile}" "${dir}/${base}_optimized.${ext}"
+    else
+        notify_send -u normal "${msg_title}" "$(tpl "${msg_jpeg_optimize_lossless_already_optimized}" filename "${inputfile##*/}")"
+        rm -f -- "${tmpfile}"
+    fi
+
+    return 0
 
 }
 
@@ -536,11 +708,8 @@ exec_png_optimize() {
 
     local inputfile="$1"
 
-    local dir
-    dir=$(dirname -- "${inputfile}")
-    local name="${inputfile##*/}"
-    local base="${name%.*}"
-    local ext="${name##*.}"
+    local dir base ext
+    split_path "${inputfile}"
 
     if [ "${overwrite}" = true ]; then
         OUTPUT=$(oxipng -o max "${inputfile}" 2>&1)
@@ -548,38 +717,52 @@ exec_png_optimize() {
         OUTPUT=$(oxipng -o max --out="${dir}/${base}_optimized.${ext}" "${inputfile}" 2>&1)
     fi
 
-    return $?
-
 }
 
 exec_png_reencode_and_optimize_lossy() {
 
     check_dep pngquant
+    check_dep oxipng
 
     local inputfile="$1"
 
-    local dir
-    dir=$(dirname -- "${inputfile}")
-    local name="${inputfile##*/}"
-    local base="${name%.*}"
-    local ext="${name##*.}"
+    local dir base ext
+    split_path "${inputfile}"
 
+    # pngquant's "--ext" derives the output name from the input name, so
+    # "--ext .png" writes over the input file. Always use an explicit --output.
+    local outputfile rc
     if [ "${overwrite}" = true ]; then
-        local tmpfile=$(mktemp -p "${dir}" --suffix=".${ext}")
-        cp "${inputfile}" "${tmpfile}"
-        OUTPUT=$(pngquant --quality 60-80 --speed 1 --force --ext ".${ext}" "${tmpfile}" 2>&1 && oxipng -o max "${tmpfile}" 2>&1)
-        local rc=$?
-        if [ $rc -ne 0 ]; then
-            rm -f "${tmpfile}"
-            return $rc
-        fi
-        mv -f "${tmpfile}" "${inputfile}"
+        outputfile=$(mktemp_like "${inputfile}") || return 1
     else
         outputfile="${dir}/${base}_optimized_lossy.${ext}"
-        OUTPUT=$(pngquant --quality 60-80 --speed 1 --force --ext ".${ext}" "${inputfile}" 2>&1 && oxipng -o max "${outputfile}" 2>&1)
     fi
 
-    return $?
+    OUTPUT=$(pngquant --quality 60-80 --speed 1 --force --output "${outputfile}" -- "${inputfile}" 2>&1)
+    rc=$?
+    if [ $rc -eq 99 ]; then
+        # quality target 60-80 not reachable: pngquant writes nothing, keep the original
+        [ "${overwrite}" = true ] && rm -f -- "${outputfile}"
+        notify_send -u normal "${msg_title}" "$(tpl "${msg_png_lossy_quality_not_reachable}" filename "${inputfile##*/}")"
+        return 0
+    fi
+    if [ $rc -ne 0 ]; then
+        [ "${overwrite}" = true ] && rm -f -- "${outputfile}"
+        return $rc
+    fi
+
+    OUTPUT=$(oxipng -o max "${outputfile}" 2>&1)
+    rc=$?
+    if [ "${overwrite}" = true ]; then
+        if [ $rc -eq 0 ]; then
+            mv -f -- "${outputfile}" "${inputfile}"
+            rc=$?
+        else
+            rm -f -- "${outputfile}"
+        fi
+    fi
+
+    return $rc
 
 }
 
@@ -591,8 +774,6 @@ exec_strip() {
 
     OUTPUT=$(magick mogrify -auto-orient -strip "${inputfile}" 2>&1)
 
-    return $?
-
 }
 
 exec_gen_icon() {
@@ -602,21 +783,16 @@ exec_gen_icon() {
 
     local inputfile="$1"
 
-    local dir
-    dir=$(dirname -- "${inputfile}")
-    local name="${inputfile##*/}"
-    local base="${name%.*}"
-    local ext="${name##*.}"
+    local dir base ext
+    split_path "${inputfile}"
 
-    OUTPUT=$(magick "${inputfile}" -format png -resize 288x288 -gravity center -background white -extent 360x360 "${dir}/${base}_icon.png" 2>&1)
-    rc=$?
+    OUTPUT=$(magick "${inputfile}[0]" -auto-orient -resize 288x288 -gravity center -background white -extent 360x360 "${dir}/${base}_icon.png" 2>&1)
+    local rc=$?
     if [ $rc -ne 0 ]; then
         return $rc
     fi
 
     OUTPUT=$(oxipng -o max "${dir}/${base}_icon.png" 2>&1)
-
-    return $?
 
 }
 
@@ -627,21 +803,17 @@ exec_gen_icon_rectangle() {
 
     local inputfile="$1"
 
-    local dir
-    dir=$(dirname -- "${inputfile}")
-    local name="${inputfile##*/}"
-    local base="${name%.*}"
-    local ext="${name##*.}"
+    local dir base ext
+    split_path "${inputfile}"
 
-    OUTPUT=$(magick "${inputfile}" -format png -resize 352x288 -gravity center -background white -extent 440x360 "${dir}/${base}_icon.png" 2>&1)
-    rc=$?
+    # own suffix: it used to write "<name>_icon.png" and clobbered the square icon
+    OUTPUT=$(magick "${inputfile}[0]" -auto-orient -resize 352x288 -gravity center -background white -extent 440x360 "${dir}/${base}_icon_rectangle.png" 2>&1)
+    local rc=$?
     if [ $rc -ne 0 ]; then
         return $rc
     fi
 
-    OUTPUT=$(oxipng -o max "${dir}/${base}_icon.png" 2>&1)
-
-    return $?
+    OUTPUT=$(oxipng -o max "${dir}/${base}_icon_rectangle.png" 2>&1)
 
 }
 
@@ -651,38 +823,33 @@ exec_gen_favicon() {
 
     local inputfile="$1"
 
-    local dir
-    dir=$(dirname -- "${inputfile}")
-    local name="${inputfile##*/}"
-    local base="${name%.*}"
-    local ext="${name##*.}"
+    local dir base ext
+    split_path "${inputfile}"
 
-    local wxh
-    wxh=$(magick "${inputfile}" -format "%w x %h" info:)
-    local w=${wxh%% *}
-    local h=${wxh##* }
-    local max=$((w > h ? w : h))
+    local wxh w h max
+    wxh=$(magick "${inputfile}[0]" -auto-orient -format "%w %h" info: 2>&1) || {
+        OUTPUT="${wxh}"
+        return 1
+    }
+    w=${wxh%% *}
+    h=${wxh##* }
+    max=$((w > h ? w : h))
 
-    local tmpfile
-    tmpfile=$(mktemp -p "${dir}" --suffix=".png")
+    local tmpfile rc
+    tmpfile=$(mktemp --suffix=".png") || return 1
 
-    OUTPUT=$(magick "${inputfile}" -background transparent -compose Copy -gravity center -extent ${max}x${max} "${tmpfile}" 2>&1)
+    OUTPUT=$(magick "${inputfile}[0]" -auto-orient -background transparent -compose Copy -gravity center -extent "${max}x${max}" "${tmpfile}" 2>&1)
     rc=$?
     if [ $rc -ne 0 ]; then
-        rm "${tmpfile}"
+        rm -f -- "${tmpfile}"
         return $rc
     fi
 
     OUTPUT=$(magick -define icon:auto-resize=64,48,32,16 "${tmpfile}" "${dir}/${base}_favicon.ico" 2>&1)
     rc=$?
-    if [ $rc -ne 0 ]; then
-        rm "${tmpfile}"
-        return $rc
-    fi
+    rm -f -- "${tmpfile}"
 
-    rm "${tmpfile}"
-
-    return 0
+    return $rc
 
 }
 
@@ -694,69 +861,75 @@ exec_gen_optimized_text_img() {
 
     local inputfile="$1"
 
-    local dir
-    dir=$(dirname -- "${inputfile}")
-    local name="${inputfile##*/}"
-    local base="${name%.*}"
-    local ext="${name##*.}"
+    local dir base ext
+    split_path "${inputfile}"
 
-    OUTPUT=$(magick "${inputfile}" -format png -morphology Convolve DoG:15,100,0 -negate -normalize -blur 0x1 -channel RGB -depth 2 -level 60%,91%,0.1 "${dir}/${base}_optimized_txt.png" 2>&1)
-    rc=$?
+    OUTPUT=$(magick "${inputfile}[0]" -auto-orient -morphology Convolve DoG:15,100,0 -negate -normalize -blur 0x1 -channel RGB -depth 2 -level 60%,91%,0.1 "${dir}/${base}_optimized_txt.png" 2>&1)
+    local rc=$?
     if [ $rc -ne 0 ]; then
         return $rc
     fi
 
     OUTPUT=$(oxipng -o max "${dir}/${base}_optimized_txt.png" 2>&1)
 
-    return $?
-
 }
 
 overwrite_question() {
 
-    kdialog --title "${msg_title}" --dontagain servicemenus-imagetools:nooverwritemsg --warningyesno "${msg_common_overwrite_text}" --yes-label "${msg_common_overwrite_no}" --no-label "${msg_common_overwrite_yes}"
-    rc=$?
+    # Three buttons on purpose: with only yes/no, closing the dialog (Esc / window
+    # close) is treated like "No", and "No" is the "YES, OVERWRITE" button.
+    # With a cancel button Esc maps to "cancel" (rc 2) and aborts safely.
+    kdialog --title "${msg_title}" --dontagain servicemenus-imagetools:nooverwritemsg --warningyesnocancel "${msg_common_overwrite_text}" --yes-label "${msg_common_overwrite_no}" --no-label "${msg_common_overwrite_yes}"
+    local rc=$?
 
-    if [ $rc -eq 1 ]; then
-        overwrite=true
-    else
-        if [ $rc -eq 0 ]; then
-            overwrite=false
-        else
-            notify-send -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u normal "${msg_title}" "${msg_common_abort}"
-            exit 2
-        fi
-    fi
+    case $rc in
+    0) overwrite=false ;;
+    1) overwrite=true ;;
+    *) abort_by_user ;;
+    esac
 
 }
 
 iterate_files() {
 
+    if [ $# -eq 0 ]; then
+        fail_dialog "${msg_common_no_files}"
+    fi
+
     if [ "${flag_ask_overwrite}" = true ]; then
         overwrite_question
     fi
 
-    file_count=$#
-
-    i=1
+    local file_count=$#
+    local i=0
+    local file basename_file rc
 
     NID=0
-    while ((i <= file_count)); do
+    for file in "$@"; do
 
-        local file="${!i}"
-        local basename_file
-        basename_file="$(basename "$file")"
+        ((i++))
+
+        # never let a file name be parsed as an option by the tools
+        if [[ "${file}" == -* ]]; then
+            file="./${file}"
+        fi
+
+        basename_file="${file##*/}"
 
         if [ ! -f "${file}" ]; then
-            notify-send -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u critical "${msg_title}" "$(eval echo "${msg_common_file_not_found}")"
+            notify_send -u critical "${msg_title}" "$(tpl "${msg_common_file_not_found}" basename_file "${basename_file}")"
             exit 2
         fi
 
-        NID=$(notify-send -t 300000 -p -r $NID -i image-x-generic -a "${msg_common_notify_title}" -u normal "${msg_common_processing_title}" "$(basename ${file}) ($i/$file_count)...")
+        NID=$(notify_send -t 300000 -p -r "${NID}" -u normal "${msg_common_processing_title}" "${basename_file} (${i}/${file_count})...")
+        [[ "${NID}" =~ ^[0-9]+$ ]] || NID=0
 
         case $command in
         convert)
             exec_convert "${file}"
+            ;;
+        convert_png_compressed)
+            exec_convert_png_compressed "${file}"
             ;;
         resize)
             exec_resize "${file}"
@@ -808,15 +981,13 @@ iterate_files() {
             exit 2
         fi
 
-        ((i++))
-
     done
 
-    if [ $file_count -gt 1 ]; then
-        notify-send -r $NID -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u normal "${msg_common_processing_finished_title}" "$file_count image files"
-    else
-        notify-send -r $NID -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u normal "${msg_common_processing_finished_title}" "$(basename ${file})"
+    local finished_body="${basename_file}"
+    if [ "${file_count}" -gt 1 ]; then
+        finished_body="$(tpl "${msg_common_files_processed}" count "${file_count}")"
     fi
+    notify_send -r "${NID}" -u normal "${msg_common_processing_finished_title}" "${finished_body}"
 
 }
 
@@ -824,32 +995,80 @@ iterate_files() {
 
 init_convert() {
 
-    value="${1}"
+    local value="${1}"
     shift
 
     FORMAT="png"
     if [ "${value}" = "custom" ]; then
-        FORMAT=$(kdialog --icon configure --title "${msg_title}" --inputbox "${msg_convert_format_text}") ||
-            { notify-send -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u normal "${msg_title}" "${msg_common_abort}" && exit 2; }
+        FORMAT=$(ask_input "${msg_convert_format_text}") || abort_by_user
     else
         FORMAT="${value}"
+    fi
+
+    FORMAT="${FORMAT//[[:space:]]/}"
+    FORMAT="${FORMAT#.}"
+    if ! [[ "${FORMAT}" =~ ^[A-Za-z0-9]+$ ]]; then
+        invalid_input "${FORMAT}" "png, jpg, webp, ..."
     fi
 
     iterate_files "${@}"
 
 }
 
+init_convert_png_compressed() {
+
+    local value="${1}"
+    shift
+
+    SIZE_ARG="1600"
+    COLOR_COUNT="32"
+    if [ "${value}" = "custom" ]; then
+        SIZE_ARG=$(ask_input "${msg_convert_png_compressed_size_text}" "${SIZE_ARG}") || abort_by_user
+    else
+        SIZE_ARG="${value}"
+    fi
+
+    SIZE_ARG="${SIZE_ARG//[[:space:]]/}"
+    SIZE_ARG="${SIZE_ARG%px}"
+
+    if [[ "${SIZE_ARG}" =~ ^([0-9]+)x([0-9]+)$ ]]; then
+        TARGET_W="${BASH_REMATCH[1]}"
+        TARGET_H="${BASH_REMATCH[2]}"
+    elif [[ "${SIZE_ARG}" =~ ^([0-9]+)$ ]]; then
+        TARGET_W="${BASH_REMATCH[1]}"
+        TARGET_H="${BASH_REMATCH[1]}"
+    else
+        fail_dialog "$(tpl "${msg_convert_png_compressed_invalid_size}" SIZE_ARG "${SIZE_ARG}")"
+    fi
+
+    # force base 10 (a leading zero would otherwise be read as octal)
+    TARGET_W=$((10#${TARGET_W}))
+    TARGET_H=$((10#${TARGET_H}))
+
+    if [ "${TARGET_W}" -le 0 ] || [ "${TARGET_H}" -le 0 ]; then
+        fail_dialog "$(tpl "${msg_convert_png_compressed_invalid_size}" SIZE_ARG "${SIZE_ARG}")"
+    fi
+
+    flag_ask_overwrite=true
+    iterate_files "${@}"
+
+}
+
 init_resize() {
 
-    value="${1}"
+    local value="${1}"
     shift
 
     SCALE_FACTOR="50%"
     if [ "${value}" = "custom" ]; then
-        SCALE_FACTOR=$(kdialog --icon configure --title "${msg_title}" --inputbox "${msg_resize_scale_text}") ||
-            { notify-send -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u normal "${msg_title}" "${msg_common_abort}" && exit 2; }
+        SCALE_FACTOR=$(ask_input "${msg_resize_scale_text}") || abort_by_user
     else
         SCALE_FACTOR="${value}"
+    fi
+
+    SCALE_FACTOR="${SCALE_FACTOR//[[:space:]]/}"
+    if ! [[ "${SCALE_FACTOR}" =~ ^[0-9]+(\.[0-9]+)?%$ || "${SCALE_FACTOR}" =~ ^[0-9]+px$ ]]; then
+        invalid_input "${SCALE_FACTOR}" "50% / 1080px"
     fi
 
     flag_ask_overwrite=true
@@ -859,15 +1078,19 @@ init_resize() {
 
 init_rotate() {
 
-    value="${1}"
+    local value="${1}"
     shift
 
     ANGLE="90"
     if [ "${value}" = "custom" ]; then
-        ANGLE=$(kdialog --icon configure --title "${msg_title}" --inputbox "${msg_rotate_angle_text}") ||
-            { notify-send -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u normal "${msg_title}" "${msg_common_abort}" && exit 2; }
+        ANGLE=$(ask_input "${msg_rotate_angle_text}") || abort_by_user
     else
         ANGLE="${value}"
+    fi
+
+    ANGLE="${ANGLE//[[:space:]]/}"
+    if ! [[ "${ANGLE}" == "auto" || "${ANGLE}" =~ ^-?[0-9]+(\.[0-9]+)?$ ]]; then
+        invalid_input "${ANGLE}" "90 / -90 / auto"
     fi
 
     flag_ask_overwrite=true
@@ -877,10 +1100,13 @@ init_rotate() {
 
 init_mirror() {
 
-    value="${1}"
+    local value="${1}"
     shift
 
-    MIRRORDIRECTION="${value}"
+    case "${value}" in
+    flip | flop) MIRRORDIRECTION="${value}" ;;
+    *) invalid_input "${value}" "flip / flop" ;;
+    esac
 
     flag_ask_overwrite=true
     iterate_files "${@}"
@@ -889,18 +1115,22 @@ init_mirror() {
 
 init_jpeg_reencode() {
 
-    value="${1}"
+    local value="${1}"
     shift
 
     JPEG_QUALITY="70"
     if [ "${value}" = "custom" ]; then
-        JPEG_QUALITY=$(kdialog --icon configure --title "${msg_title}" --inputbox "${msg_jpeg_reencode_quality_text}" "${JPEG_QUALITY}") ||
-            { notify-send -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u normal "${msg_title}" "${msg_common_abort}" && exit 2; }
+        JPEG_QUALITY=$(ask_input "${msg_jpeg_reencode_quality_text}" "${JPEG_QUALITY}") || abort_by_user
     else
         JPEG_QUALITY="${value}"
     fi
 
-    JPEG_QUALITY=${JPEG_QUALITY/%\%/}
+    JPEG_QUALITY="${JPEG_QUALITY//[[:space:]]/}"
+    JPEG_QUALITY="${JPEG_QUALITY%\%}"
+    if ! [[ "${JPEG_QUALITY}" =~ ^[0-9]{1,3}$ ]] || [ $((10#${JPEG_QUALITY})) -lt 1 ] || [ $((10#${JPEG_QUALITY})) -gt 100 ]; then
+        invalid_input "${JPEG_QUALITY}" "1-100"
+    fi
+    JPEG_QUALITY=$((10#${JPEG_QUALITY}))
 
     flag_ask_overwrite=true
     iterate_files "${@}"
@@ -909,19 +1139,23 @@ init_jpeg_reencode() {
 
 init_jpeg_prepare_to_publish() {
 
-    value="${1}"
+    local value="${1}"
     shift
 
     WIDTH="1920"
     if [ "${value}" = "custom" ]; then
-        WIDTH=$(kdialog --icon configure --title "${msg_title}" --inputbox "${msg_jpeg_prepare_to_publish_title_scale_text}" "${WIDTH}") ||
-            { notify-send -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u normal "${msg_title}" "${msg_common_abort}" && exit 2; }
+        WIDTH=$(ask_input "${msg_jpeg_prepare_to_publish_title_scale_text}" "${WIDTH}") || abort_by_user
     else
         WIDTH="${value}"
     fi
 
-    WIDTH=${WIDTH/%px/}
-    WIDTH=${WIDTH/%p/}
+    WIDTH="${WIDTH//[[:space:]]/}"
+    WIDTH="${WIDTH%px}"
+    WIDTH="${WIDTH%p}"
+    if ! [[ "${WIDTH}" =~ ^[0-9]+$ ]] || [ $((10#${WIDTH})) -le 0 ]; then
+        invalid_input "${WIDTH}" "1920 / 1920px"
+    fi
+    WIDTH=$((10#${WIDTH}))
 
     flag_ask_overwrite=true
     iterate_files "${@}"
@@ -988,24 +1222,35 @@ init_gen_optimized_text_img() {
 
 ## main part
 
-command="${1}"
-shift
+command="${1:-}"
+[ $# -gt 0 ] && shift
 
 flag_ask_overwrite=false
+overwrite=false
 
-if [ -z "$command" ]; then
-    help ${LANGUAGE%%:*}
+if [ -z "${command}" ]; then
+    help "${UI_LANG}"
     exit 0
 fi
 
+# help must work without kdialog / notify-send being installed
 case $command in
 help | -h | --help)
-    help
+    help "${UI_LANG}"
     exit 0
     ;;
+esac
+
+check_core_deps
+
+case $command in
 convert)
     msg_title="${msg_convert_title}"
     init_convert "${@}"
+    ;;
+convert_png_compressed)
+    msg_title="${msg_convert_png_compressed_title}"
+    init_convert_png_compressed "${@}"
     ;;
 resize)
     msg_title="${msg_resize_title}"
@@ -1064,7 +1309,7 @@ gen_optimized_text_img)
     init_gen_optimized_text_img "${@}"
     ;;
 *)
-    notify-send -h "string:desktop-entry:org.kde.dolphin" -i image-x-generic -a "${msg_common_notify_title}" -u critical "${msg_common_command_check_failed_title}" "$(eval echo "${msg_common_command_not_found_text}")"
+    notify_send -u critical "${msg_common_command_check_failed_title}" "$(tpl "${msg_common_command_not_found_text}" command "${command}")"
     exit 2
     ;;
 esac
